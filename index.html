@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Galaxia de Amor</title>
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle, #1a0033, #000);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* El Planeta Central */
+        #planeta {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle at 30% 30%, #5d00ff, #000);
+            border-radius: 50%;
+            box-shadow: 0 0 50px #5d00ff;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Contenedor de las frases */
+        .escena {
+            position: absolute;
+            perspective: 800px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .frase {
+            position: absolute;
+            font-size: 14px;
+            opacity: 0.8;
+            white-space: nowrap;
+            transition: transform 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="escena">
+        <div id="planeta"></div>
+    </div>
+
+    <script>
+        const frases = [
+            "Te amo ❤️", "Mi reina 👑", "La mejor novia 💗", "Eres única", 
+            "Siempre juntos☺️", "Mi lugar favorito💞", "Mi mundo", "Te extraño🥺",
+            "Mi vida🥰", "Mi único amor❤️", "Te quiero mucho🥰", "Preciosa😍",'Te amor mi amorcito'
+        ];
+
+        const escena = document.querySelector('.escena');
+        const totalFrases = frases.length;
+        let anguloY = 0;
+
+        // Crear y posicionar frases en la esfera
+        frases.forEach((texto, i) => {
+            const span = document.createElement('span');
+            span.className = 'frase';
+            span.innerText = texto;
+            
+            // Distribución esférica simple
+            const phi = Math.acos(-1 + (2 * i) / totalFrases);
+            const theta = Math.sqrt(totalFrases * Math.PI) * phi;
+
+            const x = 250 * Math.cos(theta) * Math.sin(phi);
+            const y = 250 * Math.sin(theta) * Math.sin(phi);
+            const z = 250 * Math.cos(phi);
+
+            span.dataset.x = x;
+            span.dataset.y = y;
+            span.dataset.z = z;
+
+            escena.appendChild(span);
+        });
+
+        // Animación de rotación
+        function animar() {
+            anguloY += 0.01;
+            const todas = document.querySelectorAll('.frase');
+            
+            todas.forEach(f => {
+                const x = parseFloat(f.dataset.x);
+                const z = parseFloat(f.dataset.z);
+
+                // Rotación matemática en el eje Y
+                const rotX = x * Math.cos(anguloY) - z * Math.sin(anguloY);
+                const rotZ = z * Math.cos(anguloY) + x * Math.sin(anguloY);
+                const y = f.dataset.y;
+
+                f.style.transform = `translate3d(${rotX}px, ${y}px, ${rotZ}px)`;
+                
+                // Efecto de profundidad (esconder las de atrás)
+                f.style.opacity = (rotZ + 250) / 500;
+            });
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+    </script>
+</body>
+</html>
